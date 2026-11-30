@@ -81,13 +81,25 @@ export function createDragGroup({ cards, targets, accept, onCorrect, onWrong }) 
     const onTouchMove = (e) => { if ((armed || moved) && e.cancelable) e.preventDefault(); };
     const noMenu = (e) => { if (pid !== null && touch) e.preventDefault(); };      // (a long press would open the phone's menu)
 
+    // While a card is held, the move / let-go events are followed on the whole window (not only on the card): if the
+    // browser lets go of the card early (Chrome on macOS can, e.g. when the card is re-drawn mid-drag), the drag still
+    // ends cleanly instead of leaving its floating copy stuck on the screen.
+    let hitRaf = 0;
+    const listen = (on) => {
+      const f = on ? window.addEventListener : window.removeEventListener;
+      f('pointermove', move, true); f('pointerup', up, true); f('pointercancel', cancel, true); f('blur', cancel);
+    };
     const down = (e) => {
       if (card.classList.contains('is-placed')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;          // (left button only)
+      if (pid !== null) cancel();                                        // (a drag that never ended: clear it first)
+      document.querySelectorAll('body > .is-dragging').forEach((n) => n.remove());   // (any stray floating copy)
       pid = e.pointerId; sx = lx = e.clientX; sy = ly = e.clientY; moved = false;
       touch = e.pointerType === 'touch';
       panY = touch && getComputedStyle(card).touchAction !== 'none';
       disarm();
-      card.setPointerCapture(pid);
+      try { card.setPointerCapture(pid); } catch { /* the window listeners cover it */ }
+      listen(true);
       if (panY) {
         pressTimer = setTimeout(() => {
           if (pid === null || moved) return;
@@ -106,6 +118,7 @@ export function createDragGroup({ cards, targets, accept, onCorrect, onWrong }) 
           if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
         } else if (Math.hypot(dx, dy) < 6) return;
       }
+      if (!card.isConnected) { cancel(); return; }                       // (the page was re-drawn under the drag)
       if (!moved) {
         moved = true;
         clearTimeout(pressTimer); card.classList.remove('is-armed');
@@ -116,47 +129,49 @@ export function createDragGroup({ cards, targets, accept, onCorrect, onWrong }) 
         ox = sx - left; oy = sy - top;
         clone = card.cloneNode(true);
         clone.classList.add('is-dragging');
-        clone.classList.remove('is-armed');
+        clone.classList.remove('is-armed', 'is-selected');
         Object.assign(clone.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto', width: `${w}px`, height: `${h}px`, margin: 0, zIndex: 60, pointerEvents: 'none' });
         document.body.appendChild(clone);
         card.classList.add('is-ghost');
         scroller = touch ? scrollParent(card) : null;
       }
+      // the copy follows the pointer; which place is under it is checked once a frame (smoother on big maps)
       clone.style.left = `${e.clientX - ox}px`;
       clone.style.top = `${e.clientY - oy}px`;
-      clearOver();
-      hitTarget(e.clientX, e.clientY)?.classList.add('is-over');
+      if (!hitRaf) hitRaf = requestAnimationFrame(() => { hitRaf = 0; if (!clone) return; clearOver(); hitTarget(lx, ly)?.classList.add('is-over'); });
       if (scroller && !raf) raf = requestAnimationFrame(edgeScroll);
+    };
+    const finish = () => {
+      pid = null; listen(false); clearOver(); stopScroll(); disarm();
+      cancelAnimationFrame(hitRaf); hitRaf = 0;
+      card.classList.remove('is-ghost');
+      clone?.remove(); clone = null; scroller = null;
     };
     const up = (e) => {
       if (e.pointerId !== pid) return;
-      pid = null; clearOver(); stopScroll();
-      disarm();
-      if (!moved) {                                   // a tap (or a press let go in place): select this card for tap-to-place
+      const wasMoved = moved;
+      finish();
+      if (!wasMoved) {                                // a tap (or a press let go in place): select this card for tap-to-place
+        if (!card.isConnected) return;
         getTargets(); cards.forEach((c) => c.classList.remove('is-selected'));
         selected = selected === card ? null : card;
         if (selected) card.classList.add('is-selected');
         return;
       }
-      const target = hitTarget(e.clientX, e.clientY);
-      card.classList.remove('is-ghost');
-      clone?.remove(); clone = null; scroller = null;
-      settle(card, target);
+      if (card.isConnected) settle(card, hitTarget(e.clientX, e.clientY));
     };
-    const cancel = () => { pid = null; clearOver(); stopScroll(); disarm(); card.classList.remove('is-ghost'); clone?.remove(); clone = null; scroller = null; };
+    const cancel = (e) => { if (e?.pointerId != null && e.pointerId !== pid) return; if (pid === null && !clone) return; finish(); };
+    const noDrag = (e) => e.preventDefault();                           // (no browser picture-drag of the card or its image)
 
     card.addEventListener('pointerdown', down);
-    card.addEventListener('pointermove', move);
-    card.addEventListener('pointerup', up);
-    card.addEventListener('pointercancel', cancel);
     card.addEventListener('touchmove', onTouchMove, { passive: false });
     card.addEventListener('contextmenu', noMenu);
+    card.addEventListener('dragstart', noDrag);
     cleanups.push(() => {
-      card.removeEventListener('pointerdown', down); card.removeEventListener('pointermove', move);
-      card.removeEventListener('pointerup', up); card.removeEventListener('pointercancel', cancel);
+      card.removeEventListener('pointerdown', down);
       card.removeEventListener('touchmove', onTouchMove); card.removeEventListener('contextmenu', noMenu);
-      disarm(); stopScroll();
-      clone?.remove();
+      card.removeEventListener('dragstart', noDrag);
+      finish();
     });
   });
 

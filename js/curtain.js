@@ -1,7 +1,7 @@
 // curtain.js — the cloud curtain between pages.
 // Painted auspicious clouds (祥雲, in the same style as the clouds drifting behind every page) roll in from both
 // sides, a round medallion shows where we are going (its icon, a red seal and the stop's name), then the clouds
-// part to reveal the new page. About 1.3 s in all; with reduced motion it is a short fade.
+// part to reveal the new page. About 2 s in all, the same for every stop; with reduced motion it is a short fade.
 import { el, bi } from './ui.js';
 import { icon } from './icons.js';
 import { playClouds, playStamp } from './sound.js';
@@ -11,7 +11,8 @@ let layer = null;
 let shownAt = 0;
 let closing = null;
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const HOLD = 820;            // the medallion stays at least this long after the curtain starts closing (ms)
+const HOLD = 1500;           // the medallion stays this long after the curtain starts closing (ms), the same for every
+                             // stop: long enough to enjoy, and the new page has loaded behind it (Phase II QA)
 
 /* ---------- the cloud edge: a column of puffs with gold outlines and spiral curls ---------- */
 // A tiny seeded random, so the clouds look the same every time.

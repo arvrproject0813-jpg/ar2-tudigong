@@ -54,15 +54,16 @@ async function go(id) {
   renderTopbar();
   $stage.replaceChildren(); $panel.replaceChildren(); $panel.className = 'panel sheet is-none';
   $stage.scrollTop = 0; $stage.scrollLeft = 0;      // (older browsers without overflow: clip could leave it shifted)
+  document.querySelectorAll('body > .is-dragging').forEach((n) => n.remove());   // (a card copy left from a drag never travels to the next page)
   document.body.classList.toggle('is-fullbleed', mod.chrome === false);
   document.body.dataset.page = id;
   mod.render($stage, makeCtx(id));
-  if (curtain) curtainOpen();
+  const opened = curtain ? curtainOpen() : Promise.resolve();      // (resolves as the clouds start to part)
   requestAnimationFrame(() => { if (token === navToken) watchMore(); });
   // the voice guide (the welcome page starts its own; the map speaks only on the first visit)
   if (id !== 'p01' && !(mod.guideOnce && state.seen[id]?.guided)) {
     state.seen[id] = { ...(state.seen[id] || {}), guided: true };
-    setTimeout(() => { if (token === navToken) startGuide(id); }, curtain ? 650 : 0);
+    opened.then(() => setTimeout(() => { if (token === navToken) startGuide(id); }, curtain ? 350 : 0));
   }
 }
 

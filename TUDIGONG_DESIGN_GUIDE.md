@@ -300,7 +300,7 @@ JOURNEY MAP (#map, after P03): a winding trail of 11 numbered round stops in thr
   Tap a stop → a card with what it is about + Go. Floating Continue = first unfinished stop.
 
 PAGE CHANGE: cloud curtain — painted 祥雲 roll in from both sides, a medallion shows the stop's icon,
-  red seal, "Stop N · Scene N" and title, then the clouds part (≈1.3 s; Reduce Motion = short fade).
+  red seal, "Stop N · Scene N" and title, then the clouds part (≈2 s, the same for every stop; Reduce Motion = short fade).
 
 - Stage art is authored at 3:2. Hero art (P01) uses object-fit: cover.
   Maps with pins use object-fit: contain inside a wrapper with aspect-ratio: 3/2, so pin % coordinates stay correct.

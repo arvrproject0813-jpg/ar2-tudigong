@@ -162,18 +162,20 @@ export const P07 = {
   tree: (h) => { const g = new h.THREE.Group(); g.add(onStand(h, banyanSeat(h, 0.36), 0.42)); return { root: g }; },
   // for AR: the team's offering table on its own
   tableAR: (h) => { const g = new h.THREE.Group(); g.add(h.kitPiece('tTable', { width: 0.34 })); return { root: g }; },
-  // all four together on a round plinth: the small temple, the table in front, lions at the front corners, the banyan beside it
+  // all four together on a round plinth: the small temple, the table in front, lions at the front corners, the banyan beside it.
+  // Sizes kept believable next to each other (Phase II QA): the banyan is far bigger than the small temple, the offering
+  // table reaches about a person's waist, the stone lions are knee-to-waist high, and the neighbours are to scale.
   landscape: (h) => {
     const { THREE } = h; const g = new THREE.Group();
     lightsDay(h, g);
     roundPlinth(h, g, 0.24);
-    at(g, h.kitShrine(0.2, { lions: false, burner: false, statue: false }), 0.03, -0.06);
-    at(g, h.kitPiece('tTable', { width: 0.11 }), 0.03, 0.062);
-    at(g, lionPair(h, 0.052, 0.2, 0.15), 0.03, 0.115);
-    at(g, banyanSeat(h, 0.26), -0.14, -0.08);
-    at(g, h.smallTree(), 0.19, -0.13, 0, 1.2);
+    at(g, banyanSeat(h, 0.36), -0.06, -0.1);                        // the big banyan behind, so the temple is never hidden by it
+    at(g, h.kitShrine(0.13, { lions: false, burner: false, statue: false }), 0.09, 0.0);
+    at(g, h.kitPiece('tTable', { width: 0.05 }), 0.09, 0.085);
+    at(g, lionPair(h, 0.03, 0.1, 0.15), 0.09, 0.105);
+    at(g, h.smallTree(), 0.2, -0.12, 0, 1.0);
     // two neighbours chatting under the tree
-    at(g, h.person('#3F6F8F'), -0.1, 0.07, 2.4, 1.7); at(g, h.person('#F2C9C0'), -0.06, 0.09, -0.6, 1.7);
+    at(g, h.person('#3F6F8F'), -0.13, 0.06, 2.4, 2.6); at(g, h.person('#F2C9C0'), -0.085, 0.08, -0.6, 2.6);
     return { root: g };
   },
 };

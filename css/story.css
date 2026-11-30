@@ -317,6 +317,27 @@
 .st-nextrow .btn .ic, .st-nextrow .btn .ic svg { width: 22px; height: 22px; }
 .st-end { height: 46px; }
 
+/* ---------- taller laptop and tablet screens held sideways: the same board as on short laptops (Phase II #9) ----------
+   the exhibits on the left and the meaning cards as a 2 × 2 grid on the right, so every computer shows one layout
+   (taller screens used to show the cards as a fan under the exhibits) */
+@media (orientation: landscape) {
+  @container (min-height: 521px) and (min-width: 701px) {
+    .st-board { flex: 0 0 auto; height: clamp(340px, 46cqh, 420px); margin-block: auto; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; }
+    .st-do .st-step { display: none; }
+    .st-fan { height: auto; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 12px; position: relative; }
+    .fan-title { position: static; transform: none; align-self: center; }
+    .fan-cards { position: relative; inset: auto; height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fan-card { position: relative; left: auto; bottom: auto; margin: 0; width: auto; height: clamp(84px, 13cqh, 112px); transform: none; }
+    .st-do.is-matching .fan-card:not(.is-placed):hover { transform: translateY(-3px); }
+    .fan-card.is-selected { transform: translateY(-4px) scale(1.03); }
+    .fan-card.is-placed { transform: scale(.8); }
+    .fan-front { font-size: 14px; line-height: 1.2; padding: 8px 14px; }
+    .fan-front .zh { font-size: 12.5px; }
+    .fan-back { flex-direction: row; gap: 10px; }
+    .fan-lock { gap: 10px; padding: 8px 12px 8px 8px; left: 0; right: 0; top: calc(50% + 16px); bottom: auto; transform: translateY(-50%); width: auto; max-width: none; border-radius: 16px; }
+  }
+}
+
 /* ---------- short stages (phones in landscape, small laptops) ---------- */
 @container (max-height: 640px) {
   .st-hero { width: min(1120px, 100% - 32px); padding: 14px 0 54px; gap: 18px; }

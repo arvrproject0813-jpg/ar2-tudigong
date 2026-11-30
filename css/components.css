@@ -290,6 +290,7 @@ button.chip:hover { background: var(--teal-50); }
 .node-card .zh { font-size: 11px; font-weight: 500; }
 .node-card.is-selected { box-shadow: inset 0 0 0 1.5px var(--gold-500), 0 0 0 3px var(--teal-600), var(--shadow-card); }
 .node-card.is-dragging { box-shadow: inset 0 0 0 1.5px var(--gold-500), var(--shadow-lift); transform: scale(1.05) rotate(2deg); cursor: grabbing; }
+.node-card img, .fan-card img { -webkit-user-drag: none; }          /* (no browser picture-drag while moving a card) */
 .node-card.is-ghost { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--wood-400); }
 .node-card.is-placed { background: var(--color-success-bg); cursor: default; }
 .node-card.is-hint { animation: shake 300ms var(--ease); }

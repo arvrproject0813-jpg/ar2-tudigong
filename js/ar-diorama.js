@@ -767,8 +767,10 @@ export function buildNeighborhood(THREE, { markers: withMarkers = true, shadows 
 
   // shrine at the centre (the hero), banyan behind it, houses, market
   let lanterns = [];
-  if (!street) { const sh = kit ? kitTemple(0.26) : shrine(); lanterns = sh.userData.lanterns; add(sh, 0.04, 0.03, 0.35); }
-  add(kit ? kitBanyan(0.2) : banyan(), -0.2, -0.05, 0.5);
+  // (Phase II QA: the same small street-corner shrine as on every other page, sized like a small temple next to the houses,
+  //  with a banyan that is clearly bigger than it; the big ornate temple model is no longer used here)
+  if (!street) { const sh = kit ? kitShrine(0.1) : shrine(); lanterns = sh.userData.lanterns; add(sh, 0.04, 0.05, 0.35); }
+  add(kit ? kitBanyan(street ? 0.2 : 0.27) : banyan(), street ? -0.2 : -0.09, street ? -0.05 : -0.07, 0.5);
   // P05: a small street-corner shrine where the two roads meet, facing the street.
   // P02/P04 already have the temple in the middle, so their street corner has a corner shop instead.
   const mini = street ? (kit ? kitShrine(0.1, { burner: false }) : shrine()) : (kit ? kitPiece('storefront', { width: 0.125 }) : house(0.1, 0.11, 0.08, '#F2E2CC', COL.red));
@@ -820,7 +822,7 @@ export function buildNeighborhood(THREE, { markers: withMarkers = true, shadows 
 
   // the places the P04 pins point at (a little above each one)
   const anchors = {
-    temple: new THREE.Vector3(0.04, kit ? 0.33 : 0.27, 0.03),
+    temple: new THREE.Vector3(0.04, 0.27, 0.05),
     fields: new THREE.Vector3(-0.32, 0.05, -0.08),
     market: new THREE.Vector3(-0.26, 0.09, 0.2),
     corner: new THREE.Vector3(0.318, street ? 0.13 : 0.16, street ? 0.118 : 0.074),

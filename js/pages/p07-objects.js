@@ -24,7 +24,7 @@ const MEAN_ORDER = ['lions', 'tree', 'temple', 'table'];      // the meaning car
 const IMG = (id) => `assets/img/p07_obj_${id}.webp`;
 const GLB = (id) => `assets/models/p07/${id}.glb`;
 // where each object stands in the landscape picture (% of 862 × 642), for its little name tag
-const LAND_TAG = { tree: [22, 20], temple: [74, 30], table: [50, 76], lions: [23, 73] };
+const LAND_TAG = { tree: [34, 30], temple: [82, 47], table: [72, 93], lions: [36, 86] };
 
 let group = null;
 let story = null;
