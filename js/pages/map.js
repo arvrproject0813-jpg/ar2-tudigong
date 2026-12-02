@@ -81,13 +81,20 @@ export function render(stage, ctx) {
     el('span', { class: 'jm-cont-go', html: icon('chevRight') }));
   cont.addEventListener('click', () => ctx.go(target));
 
-  scroller.append(col, el('div', { class: 'jm-foot' }));
+  const foot = el('div', { class: 'jm-foot' });
+  scroller.append(col, foot);
   stage.append(el('div', { class: 'stage-wash', 'aria-hidden': 'true' }), scroller, cont,
     el('div', { class: 'jm-guide', 'data-guide-host': '' }));      // the voice guide sits above the Continue button
 
   /* ---------- the stop card (what this stop is about) ---------- */
   let pop = null;
-  function closePop() { if (!pop) return; pop.row.classList.remove('has-pop'); pop.node.remove(); pop = null; }
+  // While a stop card is open, the floating Continue button steps aside: it used to sit on top of the card's Go button
+  // (stop 12 "Your badges" is the last one, so its card reached the bottom), and a tap there went to the Continue stop.
+  function closePop() {
+    if (!pop) return;
+    pop.row.classList.remove('has-pop'); pop.node.remove(); pop = null;
+    cont.classList.remove('is-away'); foot.style.height = '';
+  }
   function togglePop(row, id) {
     const same = pop?.id === id;
     closePop();
@@ -106,6 +113,7 @@ export function render(stage, ctx) {
     row.classList.add('has-pop');
     row.append(node);
     pop = { id, row, node };
+    cont.classList.add('is-away');
     // keep the card inside the screen on narrow phones: slide it sideways (its arrow still points at the stop)
     const rr = row.getBoundingClientRect(), vr = scroller.getBoundingClientRect(), w = node.offsetWidth, pad = 10;
     const want = rr.left + rr.width / 2 - w / 2;
@@ -114,7 +122,10 @@ export function render(stage, ctx) {
     // keep the card in view
     requestAnimationFrame(() => {
       const r = node.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
-      const over = r.bottom - (sr.bottom - 86);
+      // room below the last stops, so their card can scroll fully into view
+      const popEnd = r.bottom - sr.top + scroller.scrollTop + 24;
+      if (popEnd > foot.offsetTop + foot.offsetHeight) foot.style.height = `${Math.ceil(popEnd - foot.offsetTop)}px`;
+      const over = r.bottom - (sr.bottom - 16);
       if (over > 0) scroller.scrollBy({ top: over, behavior: 'smooth' });
     });
   }

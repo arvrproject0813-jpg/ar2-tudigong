@@ -252,6 +252,7 @@ assets/targets/     printable scan card + compiled .mind target
 - **Scale and one kind of temple**: P02/P04 use the small street-corner shrine (as on P01, P05 and P07) under a bigger banyan; the P07 landscape (picture and AR model) is re-made to believable sizes: a banyan far bigger than the small temple, an offering table about waist high, stone lions and neighbours to scale.
 - **P01 stone lions**: redrawn as cartoon Taiwanese temple lions (curly mane, bulging eyes, open grin, red sash with a bell; one with a carved ball, one with a cub), `assets/source-art/stone_lion.py` → `sprite_shrine.svg` → `sprite_shrine.webp` and `shrine_doorcut.webp`.
 - **Page transition**: about 2 s for every stop (see Cloud curtain); lighter on touch tablets.
+- **Journey map, stop 11 "Your badges"**: its card is the last on the map, so its Go button sat under the floating Continue button, and a tap opened the Continue stop instead of the badges. Now Continue steps aside while a stop card is open, and the map adds room below the last stops so their card always scrolls fully into view (`js/pages/map.js`, `.jm-continue.is-away`).
 
 ## Notes
 
