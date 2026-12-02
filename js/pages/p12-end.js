@@ -11,6 +11,7 @@ import { icon } from '../icons.js';
 import { playClick, playFlourish } from '../sound.js';
 import { BADGES, medal } from '../badges.js';
 import { communityBoard } from '../community-board.js';
+import { FEEDBACK_URL, PAGES } from '../config.js';
 
 let timers = [];
 
@@ -100,7 +101,7 @@ export function render(stage, ctx) {
     el('p', { class: 'p12-q' }, el('b', {}, bi(c.forTeachers, { layout: 'inline' })), bi(c.teacherPrompt, { layout: 'stack' })),
     el('p', { class: 'p12-field' }, bi(c.fieldStudy, { layout: 'stack' })));
 
-  /* feedback: 1–5 and an optional note (not sent anywhere yet) */
+  /* feedback: 1–5 and an optional note, sent to the team's Google Sheet (FEEDBACK_URL in js/config.js) */
   let rating = ctx.seen('rating') || 0;
   const rateBtns = c.rates.map((r, i) => {
     const b = el('button', { class: 'p12-rate', type: 'button', 'aria-pressed': 'false', title: plain(r) }, el('b', {}, String(i + 1)), bi(r, { layout: 'stack' }));
@@ -111,9 +112,31 @@ export function render(stage, ctx) {
   const submit = button(c.submit, { variant: 'primary', onClick: () => {
     if (!rating) { toast(c.rateFirst, 'hint'); return; }
     ctx.seen('rating', rating); ctx.seen('feedback', note.value.trim());
+    sendFeedback(rating, note.value.trim());
     playFlourish();
     form.replaceChildren(el('p', { class: 'p12-thanks' }, el('span', { class: 'ic', html: icon('check') }), bi(c.thanks, { layout: 'stack' })));
   } });
+  // One row per Submit: no names or contact details, only the answer and what was done in the app.
+  // Sent as text/plain with no-cors (no preflight; the reply can't be read), so the thank-you never waits or fails.
+  function sendFeedback(r, comment) {
+    if (!FEEDBACK_URL) return;
+    const stops = PAGES.map((p) => p.id).filter((id) => /^p(0[2-9]|1\d)$/.test(id));   // the 11 stops on the map (P02–P12)
+    const row = {
+      rating: r,
+      ratingWords: `${c.rates[r - 1].en} ${c.rates[r - 1].zh}`,
+      comment,
+      lang: S.lang,
+      badges: BADGES.filter(earned).map((id) => c.badges[id].en),
+      stops: `${stops.filter((id) => S.done[id]).length}/${stops.length}`,
+      sentences: sentences.map((s) => s.en),
+      device: matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse',
+      screen: `${innerWidth}×${innerHeight}`,
+      version: String(window.__APP_V || ''),
+    };
+    try {
+      fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }).catch(() => {});
+    } catch { /* offline or blocked: the thank-you still shows */ }
+  }
   const form = el('div', { class: 'p12-form' },
     el('p', { class: 'p12-rate-q' }, bi(c.rateQ, { layout: 'stack' })),
     el('div', { class: 'p12-rates' }, rateBtns),

@@ -166,7 +166,8 @@ All six pages share `css/scenes.css` (loaded after `pages.css`) and the same loo
 - **The neighbourhood board** (`js/community-board.js`): one picture of the harbour neighbourhood with six empty lots (`assets/img/p08_board.webp`, 1700 × 1000) and one picture per place (`p08_node_*.webp`), all rendered with the same orthographic camera, so any place fits on any lot (each place picture has an anchor that sits on the lot's point). Used on P08 (building), P11 (faded background) and P12 (my map). The route is kept in `state.p08Route`.
 - **Kaohsiung map** (`js/kaohsiung-map.js`): a simplified SVG map of Kaohsiung (coast, Kaoping River, Love River, Cijin, northern border, hills), labelled "Simplified map, not to scale". P08 shows the whole city, P10 a crop from downtown to Meinong.
 - **Voice for P11.** Listen plays `assets/audio/p11/t<frame>_<words>.mp3` (all 23 possible sentences, Kokoro voice `af_sol`); if a file is missing, the browser's own English voice reads it.
-- **Feedback (P12)** is not sent anywhere yet: Submit only shows the thank-you message. Link a form here if the team wants to collect answers. The credits line appears once `p12.credits` in `content/content.js` has the team's names.
+- **Feedback (P12)** goes to the team's Google Sheet "AR-2 Tudigong's Neighborhood · User Feedback 使用者回饋": each Submit adds one row (time in Taiwan, rating and its words, the comment, language, badges earned, stops finished, the P11 sentences, touch or mouse, screen size, app version). No names or contact details are sent. The app posts to a Google Apps Script web app whose code is `tools/feedback-sheet.gs` (setup steps at its top); its /exec URL goes in `FEEDBACK_URL` in `js/config.js`. While that is empty, Submit only shows the thank-you message. The send never holds up the thank-you, even offline.
+- **Credits (P12):** the line appears once `p12.credits` in `content/content.js` has the team's names.
 
 ### The team's Phase II 3D models (P07–P10)
 

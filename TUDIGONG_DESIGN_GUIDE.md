@@ -603,7 +603,7 @@ PANEL
 - Recap box (core-question style): CONTENT.meta.coreQuestion + narration answer sentence.
 - "I Can Introduce Local Culture 我能介紹在地文化": the student's sentences from state.p11Sentences.
 - Accordion sections: Story Introduction 故事簡介 (CONTENT.meta.statement), Further Reading 延伸閱讀 (CONTENT.references as links, target=_blank rel=noopener), Teacher Questions 教師提問 (studentPrompt + teacherPrompt), User Feedback 使用者回饋.
-- Feedback: 5 map-pin icons as a 1–5 rating (radio group, keyboard accessible) + optional textarea + "Submit 送出" → show "Thank you for your feedback! 謝謝你的回饋！". (If the team needs to collect answers, replace with a link to a Google Form.)
+- Feedback: 5 map-pin icons as a 1–5 rating (radio group, keyboard accessible) + optional textarea + "Submit 送出" → show "Thank you for your feedback! 謝謝你的回饋！". Each Submit is added as a row to the team's Google Sheet (see Feedback storage).
 - Buttons: secondary "Back to Home 回到首頁" (go p01, keep state), primary "Experience Again 再體驗一次" (clear state, go p01).
 Completion: reaching P12 completes it.
 ```
@@ -3874,7 +3874,7 @@ A peaceful rural landscape inspired by Meinong, Kaohsiung, a Hakka farming commu
 - **Chinese narration:** The storyboard only contains the English narration. The Traditional Chinese narration in content.js is a draft translation written for this app; please proofread it (and replace it with the original Chinese script if one exists).
 - **P05 card name:** The Storyboard sheet says 'Residential Area', the Interaction Spec sheet says 'Homes'. This guide uses Residential Area 住宅區 on P05 and Homes 住家 on P06/P08. Confirm with your supervisor.
 - **Draft Chinese UI text:** All Traditional Chinese UI labels and the short culture notes (P01 info, P04 notes, P07 meanings) are drafts written for this guide. Please proofread them before they go into content.js.
-- **Feedback storage:** P12 feedback is not stored anywhere (Submit only shows the thank-you message). If the team needs to collect responses, link to a Google Form instead.
+- **Feedback storage:** each P12 Submit adds one row to the team's Google Sheet through a Google Apps Script web app (`tools/feedback-sheet.gs`; its URL is `FEEDBACK_URL` in `js/config.js`). A row holds the time, the 1–5 rating, the comment, language, badges, stops finished, P11 sentences, device type, screen size and version; no names or contact details. With `FEEDBACK_URL` empty nothing is sent.
 - **P12 credits:** the credits line (`p12.credits`) appears once it has the team's names and school or unit.
 - **P05 wording (fixed):** `p05.arFacts.temple` used to say neighbors stop "to pray" (拜拜), a word this checklist bans. It now reads "Neighbors stop here to chat and meet friends. · 鄰居們會在這裡聊天、和朋友碰面。"
 - **Library versions:** MindAR 1.2.5 and A-Frame 1.5.0 are confirmed on npm and pinned in js/config.js. Do not change them mid-project.

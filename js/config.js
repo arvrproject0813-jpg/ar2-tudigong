@@ -39,6 +39,10 @@ export const OPTIONAL_FILES = {
   neighborhoodModel: false,  // assets/models/tudigong-neighborhood.glb: replaces the built-in neighbourhood (P02 AR, P04 3D)
 };
 
+// P12 feedback: the Google Apps Script web app (…/exec) that adds each answer as a row in the team's Google Sheet.
+// Setup: tools/feedback-sheet.gs. Left empty, Submit only shows the thank-you message (nothing is sent).
+export const FEEDBACK_URL = '';
+
 // The 3D models (assets/models/**/*.glb) are compressed with meshopt (gltf-transform meshopt --level high):
 // about half the download, same look. Three.js uses three/addons/libs/meshopt_decoder.module.js; <model-viewer> this file.
 export const MESHOPT_DECODER_URL = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.21.0/meshopt_decoder.js';
